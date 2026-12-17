@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanto Drip & Sweet Crumb — Small Business Ordering Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans / Playfair Display for Bakery vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth theme transitions */
+        body {
+            transition: background-color 0.35s ease, color 0.35s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide scrollbars cleanly for horizontal pill bars */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom drawer animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes slideRight {
+            from { transform: translateX(100%); opacity: 0.6; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .drawer-animate {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (min-width: 640px) {
+            .drawer-animate {
+                animation: slideRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+        }
+        /* Pop animation for cart badge */
+        @keyframes badgePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .badge-pop {
+            animation: badgePop 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased pb-24">
+
+    <!-- Top Portfolio Demo Banner & Store Switcher -->
+    <header id="top-bar" class="sticky top-0 z-40 border-b transition-colors duration-300 backdrop-blur-md bg-zinc-950/90 border-zinc-800">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3">
+            <!-- Small demo label -->
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider opacity-70">
+                    Portfolio Demo • Mobile Ordering Site
+                </span>
+                <span id="demo-status-pill" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+                    ● Live Ordering Ready
+                </span>
+            </div>
+
+            <!-- Prominent Store Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-900 border border-zinc-800 transition-colors duration-300" id="switcher-container">
+                <button
+                    id="tab-streetwear"
+                    onclick="switchStore('streetwear')"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer"
+                >
+                    <span>🧢</span>
+                    <span class="truncate">Kanto Drip</span>
+                    <span class="hidden sm:inline text-xs font-normal opacity-80">(Streetwear)</span>
+                </button>
+                <button
+                    id="tab-bakery"
+                    onclick="switchStore('bakery')"
+                    class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer"
+                >
+                    <span>🥐</span>
+                    <span class="truncate">Sweet Crumb</span>
+                    <span class="hidden sm:inline text-xs font-normal opacity-80">(Baked Shop)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        <!-- Hero Banner (Dynamically Rendered) -->
+        <section id="hero-section" class="mb-7"></section>
+
+        <!-- Quick Info Bar -->
+        <section id="info-bar" class="grid grid-cols-3 gap-2 sm:gap-4 mb-7 text-center"></section>
+
+        <!-- Section Heading -->
+        <div class="flex items-end justify-between mb-4">
+            <div>
+                <h2 id="catalog-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">Catalog</h2>
+                <p id="catalog-subtitle" class="text-xs sm:text-sm opacity-70 mt-0.5">Select options and tap + Add to Cart</p>
+            </div>
+            <span id="item-count-label" class="text-xs font-semibold px-2.5 py-1 rounded-full opacity-80"></span>
+        </div>
+
+        <!-- Product Grid -->
+        <section id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></section>
+    </main>
+
+    <!-- Floating Cart Button -->
+    <button
+        id="floating-cart-btn"
+        onclick="openCart()"
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl font-bold text-sm transition-all duration-200 active:scale-95 cursor-pointer"
+        aria-label="Open Shopping Cart"
+    >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <span id="floating-cart-total">₱0</span>
+        <span id="cart-badge" class="min-w-[22px] h-[22px] px-1.5 rounded-full text-xs flex items-center justify-center font-extrabold">0</span>
+    </button>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-2 flex items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-message">Added to cart</span>
+    </div>
+
+    <!-- Shopping Cart & Checkout Drawer/Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="closeCart()" class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Drawer Panel -->
+        <div id="cart-panel" class="drawer-animate absolute bottom-0 sm:top-0 sm:right-0 sm:bottom-0 w-full sm:max-w-md max-h-[92vh] sm:max-h-full flex flex-col rounded-t-3xl sm:rounded-t-none sm:rounded-l-3xl shadow-2xl overflow-hidden bg-zinc-900 text-zinc-100 border-t sm:border-t-0 sm:border-l border-zinc-800">
+            <!-- Drawer Header -->
+            <div id="cart-header" class="flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0">
+                <div>
+                    <h3 id="cart-title" class="text-lg font-extrabold tracking-tight">Your Order</h3>
+                    <p id="cart-store-subtitle" class="text-xs opacity-70">Kanto Drip</p>
+                </div>
+                <button onclick="closeCart()" class="p-2 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Close Cart">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Drawer Body (Scrollable) -->
+            <div id="cart-body" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+                <!-- Dynamically filled with Cart Items + Checkout Form OR Confirmation Receipt -->
+            </div>
+
+            <!-- Drawer Footer -->
+            <div id="cart-footer" class="px-5 py-4 border-t border-zinc-800 shrink-0"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ============================================================
+        // 1. STORE DATA & CONFIGURATION
+        // ============================================================
+        const STORES = {
+            streetwear: {
+                id: 'streetwear',
+                name: 'Kanto Drip',
+                tagline: 'Manila Streetwear & Daily Essentials',
+                heroBadge: 'DROP 04 • LIMITED STOCK',
+                heroTitle: 'Heavyweight Fits Built for the Streets.',
+                heroDesc: 'Boxy oversized tees, heavyweight hoodies, and utility cargos. Order directly here — ships nationwide or same-day via Lalamove/Maxim.',
+                catalogTitle: 'Latest Drops',
+                catalogSubtitle: 'Choose your size and tap + Add to Cart',
+                messengerHandle: 'kantodrip.ph',
+                smsNumber: '09171234567',
+                gcashNumber: '0917 123 4567',
+                gcashName: 'Kanto Drip Apparel (Juan D.)',
+                deliveryFee: 50,
+                info: [
+                    { label: 'Fulfillment', value: 'Same-Day / J&T' },
+                    { label: 'Payment', value: 'GCash or COD' },
+                    { label: 'Location', value: 'Metro / Luzon' }
+                ],
+                variantLabel: 'Size',
+                products: [
+                    {
+                        id: 'kd-1',
+                        name: 'Kanto Boxy Heavyweight Tee',
+                        desc: '260gsm combed cotton with dropped shoulders and puff-print back graphic.',
+                        price: 599,
+                        variants: ['S', 'M', 'L', 'XL'],
+                        badge: 'Best Seller',
+                        bg: 'from-zinc-800 to-zinc-900',
+                        accent: '#f97316',
+                        icon: 'tee'
+                    },
+                    {
+                        id: 'kd-2',
+                        name: 'Nocturnal Oversized Hoodie',
+                        desc: 'Ultra-soft fleece lining, kangaroo pocket, and double-lined hood.',
+                        price: 1299,
+                        variants: ['S', 'M', 'L', 'XL'],
+                        badge: 'Limited',
+                        bg: 'from-neutral-800 to-stone-900',
+                        accent: '#fb923c',
+                        icon: 'hoodie'
+                    },
+                    {
+                        id: 'kd-3',
+                        name: '6-Pocket Utility Cargo Pants',
+                        desc: 'Relaxed straight-leg ripstop fabric with adjustable ankle drawstrings.',
+                        price: 949,
+                        variants: ['S', 'M', 'L', 'XL'],
+                        badge: 'Hot',
+                        bg: 'from-stone-800 to-zinc-900',
+                        accent: '#facc15',
+                        icon: 'cargo'
+                    },
+                    {
+                        id: 'kd-4',
+                        name: 'Acid-Wash Vintage Graphic Tee',
+                        desc: 'Faded charcoal wash with subtle distressed collar and retro emblem.',
+                        price: 649,
+                        variants: ['S', 'M', 'L', 'XL'],
+                        badge: '',
+                        bg: 'from-slate-800 to-zinc-900',
+                        accent: '#38bdf8',
+                        icon: 'tee2'
+                    },
+                    {
+                        id: 'kd-5',
+                        name: 'Essential Embroidered Cap',
+                        desc: 'Low-profile 6-panel twill dad cap with tonal 3D stitched logo.',
+                        price: 399,
+                        variants: ['One Size'],
+                        badge: '',
+                        bg: 'from-zinc-800 to-neutral-900',
+                        accent: '#f97316',
+                        icon: 'cap'
+                    },
+                    {
+                        id: 'kd-6',
+                        name: 'Everyday Canvas Crossbody',
+                        desc: 'Water-repellent heavy canvas sling bag with YKK zippers and inner pouch.',
+                        price: 499,
+                        variants: ['Black', 'Olive'],
+                        badge: 'New',
+                        bg: 'from-emerald-950 to-zinc-900',
+                        accent: '#34d399',
+                        icon: 'bag'
+                    }
+                ]
+            },
+            bakery: {
+                id: 'bakery',
+                name: 'Sweet Crumb',
+                tagline: 'Home-Baked Pastries & Comfort Treats',
+                heroBadge: 'BAKED FRESH DAILY • PRE-ORDER',
+                heroTitle: 'Warm, Gooey Treats Made From Scratch.',
+                heroDesc: 'Small-batch cookies, fudgy brownies, and pillowy banana bread baked every morning. Reserve your box now for pickup or local delivery.',
+                catalogTitle: 'Our Bakehouse Menu',
+                catalogSubtitle: 'Select your box size or flavor and tap + Add to Cart',
+                messengerHandle: 'sweetcrumb.bakehouse',
+                smsNumber: '09189876543',
+                gcashNumber: '0918 987 6543',
+                gcashName: 'Sweet Crumb Kitchen (Maria C.)',
+                deliveryFee: 50,
+                info: [
+                    { label: 'Cut-Off', value: 'Daily 3:00 PM' },
+                    { label: 'Payment', value: 'GCash or COD' },
+                    { label: 'Pickup', value: 'Free at Gate' }
+                ],
+                variantLabel: 'Option',
+                products: [
+                    {
+                        id: 'sc-1',
+                        name: 'Classic Chocochip Cookies',
+                        desc: 'Crisp edges, chewy brown-butter center loaded with dark chocolate chunks.',
+                        price: 260,
+                        variants: ['Box of 4', 'Box of 6', 'Box of 12'],
+                        badge: 'Best Seller',
+                        bg: 'from-amber-100 to-orange-100',
+                        accent: '#b45309',
+                        icon: 'cookie'
+                    },
+                    {
+                        id: 'sc-2',
+                        name: 'Fudgy Espresso Brownies',
+                        desc: 'Crinkly-top Belgian cocoa squares infused with a hint of brewed coffee.',
+                        price: 320,
+                        variants: ['Box of 6', 'Box of 9'],
+                        badge: 'Fan Favorite',
+                        bg: 'from-stone-200 to-amber-100',
+                        accent: '#78350f',
+                        icon: 'brownie'
+                    },
+                    {
+                        id: 'sc-3',
+                        name: 'Cream Cheese Cinnamon Rolls',
+                        desc: 'Soft brioche swirls with warm cinnamon sugar and whipped vanilla frosting.',
+                        price: 350,
+                        variants: ['Box of 4', 'Box of 6'],
+                        badge: 'Warm',
+                        bg: 'from-orange-50 to-amber-100',
+                        accent: '#c2410c',
+                        icon: 'roll'
+                    },
+                    {
+                        id: 'sc-4',
+                        name: 'Moist Walnut Banana Loaf',
+                        desc: 'Ripe lakatan bananas folded with toasted walnuts and golden crumble top.',
+                        price: 240,
+                        variants: ['Half Loaf', 'Whole Loaf'],
+                        badge: '',
+                        bg: 'from-yellow-50 to-amber-100',
+                        accent: '#a16207',
+                        icon: 'loaf'
+                    },
+                    {
+                        id: 'sc-5',
+                        name: 'Burnt Basque Cheesecake',
+                        desc: 'Caramelized golden top with a silky, creamy center in a neat gift box.',
+                        price: 450,
+                        variants: ['4-inch Mini', '6-inch Whole'],
+                        badge: 'Limited',
+                        bg: 'from-amber-50 to-rose-50',
+                        accent: '#9f1239',
+                        icon: 'cake'
+                    },
+                    {
+                        id: 'sc-6',
+                        name: 'Assorted Baker’s Sampler',
+                        desc: '2 chocochip cookies, 2 fudgy brownies, and 2 mini cinnamon rolls.',
+                        price: 380,
+                        variants: ['Classic', 'Choco Lovers'],
+                        badge: 'Value Box',
+                        bg: 'from-rose-50 to-orange-100',
+                        accent: '#be123c',
+                        icon: 'sampler'
+                    }
+                ]
+            }
+        };
+
+        // ============================================================
+        // 2. INLINE SVG PRODUCT VISUALS (Crisp, Fast, Zero Broken Links)
+        // ============================================================
+        function getProductSVG(icon, accent) {
+            switch (icon) {
+                case 'tee':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M35 16L18 28L28 45L36 40V84H84V40L92 45L102 28L85 16L72 22C68 27 52 27 48 22L35 16Z" fill="#18181b" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <rect x="47" y="42" width="26" height="10" rx="2" fill="${accent}" opacity="0.9"/>
+                        <line x1="49" y1="58" x2="71" y2="58" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+                        <line x1="53" y1="64" x2="67" y2="64" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+                    </svg>`;
+                case 'tee2':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M35 16L18 28L28 45L36 40V84H84V40L92 45L102 28L85 16L72 22C68 27 52 27 48 22L35 16Z" fill="#27272a" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <circle cx="60" cy="52" r="12" stroke="${accent}" stroke-width="2.5" stroke-dasharray="4 3"/>
+                        <circle cx="60" cy="52" r="4" fill="${accent}"/>
+                    </svg>`;
+                case 'hoodie':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M44 18C44 10 76 10 76 18L94 28L102 68L88 70L84 44V86H36V44L32 70L18 68L26 28L44 18Z" fill="#18181b" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M46 66H74L78 80H42L46 66Z" fill="#27272a" stroke="${accent}" stroke-width="1.8"/>
+                        <line x1="55" y1="24" x2="55" y2="38" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="65" y1="24" x2="65" y2="38" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+                    </svg>`;
+                case 'cargo':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M36 14H84L88 86H66L60 44L54 86H32L36 14Z" fill="#1c1917" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <rect x="33" y="42" width="12" height="16" rx="2" fill="#292524" stroke="${accent}" stroke-width="1.8"/>
+                        <rect x="75" y="42" width="12" height="16" rx="2" fill="#292524" stroke="${accent}" stroke-width="1.8"/>
+                        <line x1="36" y1="24" x2="84" y2="24" stroke="${accent}" stroke-width="1.8" stroke-dasharray="3 3"/>
+                    </svg>`;
+                case 'cap':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M24 58C24 34 40 22 60 22C80 22 96 34 96 58H24Z" fill="#18181b" stroke="${accent}" stroke-width="2.5"/>
+                        <path d="M24 58H106C106 66 92 70 60 70C36 70 24 64 24 58Z" fill="#27272a" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                        <rect x="52" y="40" width="16" height="8" rx="2" fill="${accent}"/>
+                    </svg>`;
+                case 'bag':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-xl" fill="none">
+                        <path d="M32 34C32 16 88 16 88 34" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="26" y="34" width="68" height="46" rx="8" fill="#18181b" stroke="${accent}" stroke-width="2.5"/>
+                        <path d="M26 50H94" stroke="${accent}" stroke-width="2" stroke-dasharray="5 3"/>
+                        <rect x="54" y="46" width="12" height="8" rx="2" fill="${accent}"/>
+                    </svg>`;
+                case 'cookie':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <circle cx="60" cy="52" r="32" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+                        <circle cx="48" cy="40" r="5" fill="#451a03"/>
+                        <circle cx="70" cy="38" r="4.5" fill="#451a03"/>
+                        <circle cx="58" cy="54" r="6" fill="#451a03"/>
+                        <circle cx="44" cy="62" r="4" fill="#451a03"/>
+                        <circle cx="74" cy="60" r="5.5" fill="#451a03"/>
+                    </svg>`;
+                case 'brownie':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <rect x="26" y="32" width="68" height="40" rx="6" fill="#451a03" stroke="#271203" stroke-width="3"/>
+                        <path d="M26 42L60 26L94 42L60 58L26 42Z" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+                        <circle cx="52" cy="40" r="3" fill="#fde68a" opacity="0.8"/>
+                        <circle cx="68" cy="44" r="2.5" fill="#fde68a" opacity="0.8"/>
+                    </svg>`;
+                case 'roll':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <ellipse cx="60" cy="54" rx="34" ry="24" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+                        <path d="M36 54C36 42 52 34 62 36C74 38 80 48 76 58C72 68 54 68 48 60C44 54 50 46 58 46C64 46 66 52 62 56" stroke="#fef3c7" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>`;
+                case 'loaf':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <path d="M24 44C24 28 38 24 60 24C82 24 96 28 96 44V74C96 78 92 80 88 80H32C28 80 24 78 24 74V44Z" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                        <path d="M28 42C36 32 84 32 92 42" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="44" cy="54" r="3" fill="#fef3c7" opacity="0.6"/>
+                        <circle cx="66" cy="60" r="3.5" fill="#fef3c7" opacity="0.6"/>
+                    </svg>`;
+                case 'cake':
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <path d="M26 42H94V72C94 78 78 84 60 84C42 84 26 78 26 72V42Z" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+                        <ellipse cx="60" cy="42" rx="34" ry="12" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+                        <ellipse cx="60" cy="42" rx="22" ry="6" fill="#d97706" opacity="0.6"/>
+                    </svg>`;
+                default:
+                    return `<svg viewBox="0 0 120 100" class="w-28 h-24 drop-shadow-md" fill="none">
+                        <rect x="24" y="34" width="72" height="44" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+                        <line x1="24" y1="54" x2="96" y2="54" stroke="#b45309" stroke-width="3"/>
+                        <line x1="60" y1="34" x2="60" y2="78" stroke="#b45309" stroke-width="3"/>
+                        <circle cx="60" cy="54" r="8" fill="#be123c"/>
+                    </svg>`;
+            }
+        }
+
+        // ============================================================
+        // 3. STATE MANAGEMENT
+        // ============================================================
+        let currentStoreId = 'streetwear';
+        // Separate carts per store so switching stays clean and logical
+        const carts = {
+            streetwear: [],
+            bakery: []
+        };
+        // Selected variant per product card
+        const selectedVariants = {};
+        let fulfillment = 'delivery'; // 'delivery' | 'pickup'
+        let paymentMethod = 'GCash'; // 'GCash' | 'Cash on Delivery'
+        let orderConfirmed = false;
+        let lastOrderSummary = '';
+
+        // Initialize default variants
+        Object.values(STORES).forEach(store => {
+            store.products.forEach(p => {
+                selectedVariants[p.id] = p.variants[0];
+            });
+        });
+
+        // Helper: Format Philippine Peso
+        function formatPeso(amount) {
+            return '₱' + Number(amount).toLocaleString('en-PH');
+        }
+
+        // Helper: Toast Notification
+        let toastTimer;
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            const isStreet = currentStoreId === 'streetwear';
+            toast.className = `fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-xl transition-all duration-300 flex items-center gap-2 ${
+                isStreet ? 'bg-orange-500 text-zinc-950' : 'bg-amber-800 text-amber-50'
+            }`;
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-message').textContent = message;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, 0)';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, -8px)';
+            }, 2200);
+        }
+
+        // ============================================================
+        // 4. RENDER STORE & THEME
+        // ============================================================
+        function switchStore(storeId) {
+            currentStoreId = storeId;
+            orderConfirmed = false;
+            applyTheme();
+            renderStore();
+            updateFloatingCart();
+            // Smooth scroll back to top of catalog if user switched mid-page
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function applyTheme() {
+            const isStreet = currentStoreId === 'streetwear';
+            const body = document.body;
+            const topBar = document.getElementById('top-bar');
+            const switcher = document.getElementById('switcher-container');
+            const tabStreet = document.getElementById('tab-streetwear');
+            const tabBakery = document.getElementById('tab-bakery');
+            const floatBtn = document.getElementById('floating-cart-btn');
+            const cartBadge = document.getElementById('cart-badge');
+            const cartPanel = document.getElementById('cart-panel');
+            const cartHeader = document.getElementById('cart-header');
+            const cartFooter = document.getElementById('cart-footer');
+            const statusPill = document.getElementById('demo-status-pill');
+
+            if (isStreet) {
+                body.className = 'bg-zinc-950 text-zinc-100 min-h-screen antialiased pb-24';
+                topBar.className = 'sticky top-0 z-40 border-b transition-colors duration-300 backdrop-blur-md bg-zinc-950/90 border-zinc-800';
+                switcher.className = 'grid grid-cols-2 gap-2 p-1 rounded-2xl bg-zinc-900 border border-zinc-800 transition-colors duration-300';
+                tabStreet.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer bg-orange-500 text-zinc-950 shadow-lg shadow-orange-500/20';
+                tabBakery.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60';
+                floatBtn.className = 'fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl font-bold text-sm transition-all duration-200 active:scale-95 cursor-pointer bg-orange-500 hover:bg-orange-400 text-zinc-950 shadow-orange-500/30';
+                cartBadge.className = 'min-w-[22px] h-[22px] px-1.5 rounded-full text-xs flex items-center justify-center font-extrabold bg-zinc-950 text-orange-400';
+                cartPanel.className = 'drawer-animate absolute bottom-0 sm:top-0 sm:right-0 sm:bottom-0 w-full sm:max-w-md max-h-[92vh] sm:max-h-full flex flex-col rounded-t-3xl sm:rounded-t-none sm:rounded-l-3xl shadow-2xl overflow-hidden bg-zinc-900 text-zinc-100 border-t sm:border-t-0 sm:border-l border-zinc-800';
+                cartHeader.className = 'flex items-center justify-between px-5 py-4 border-b border-zinc-800 shrink-0';
+                cartFooter.className = 'px-5 py-4 border-t border-zinc-800 bg-zinc-900 shrink-0';
+                statusPill.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20';
+            } else {
+                body.className = 'bg-amber-50/70 text-stone-900 min-h-screen antialiased pb-24';
+                topBar.className = 'sticky top-0 z-40 border-b transition-colors duration-300 backdrop-blur-md bg-amber-50/90 border-amber-200';
+                switcher.className = 'grid grid-cols-2 gap-2 p-1 rounded-2xl bg-amber-100/80 border border-amber-200 transition-colors duration-300';
+                tabStreet.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer text-stone-600 hover:text-stone-900 hover:bg-amber-200/50';
+                tabBakery.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer bg-amber-800 text-amber-50 shadow-lg shadow-amber-900/20';
+                floatBtn.className = 'fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl font-bold text-sm transition-all duration-200 active:scale-95 cursor-pointer bg-amber-800 hover:bg-amber-700 text-amber-50 shadow-amber-900/25';
+                cartBadge.className = 'min-w-[22px] h-[22px] px-1.5 rounded-full text-xs flex items-center justify-center font-extrabold bg-amber-200 text-amber-950';
+                cartPanel.className = 'drawer-animate absolute bottom-0 sm:top-0 sm:right-0 sm:bottom-0 w-full sm:max-w-md max-h-[92vh] sm:max-h-full flex flex-col rounded-t-3xl sm:rounded-t-none sm:rounded-l-3xl shadow-2xl overflow-hidden bg-white text-stone-900 border-t sm:border-t-0 sm:border-l border-amber-200';
+                cartHeader.className = 'flex items-center justify-between px-5 py-4 border-b border-amber-200 shrink-0';
+                cartFooter.className = 'px-5 py-4 border-t border-amber-200 bg-white shrink-0';
+                statusPill.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+            }
+        }
+
+        function renderStore() {
+            const store = STORES[currentStoreId];
+            const isStreet = currentStoreId === 'streetwear';
+
+            // 1. Hero Banner
+            const hero = document.getElementById('hero-section');
+            hero.innerHTML = isStreet
+                ? `<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-orange-950/60 border border-zinc-800 p-6 sm:p-10 shadow-2xl">
+                        <div class="max-w-xl relative z-10">
+                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30 mb-3">${store.heroBadge}</span>
+                            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white mb-3">${store.heroTitle}</h1>
+                            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">${store.heroDesc}</p>
+                        </div>
+                        <div class="hidden sm:flex absolute -right-6 -bottom-8 w-52 h-52 rounded-full bg-orange-500/10 blur-3xl pointer-events-none"></div>
+                   </div>`
+                : `<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 border border-amber-200/80 p-6 sm:p-10 shadow-sm">
+                        <div class="max-w-xl relative z-10">
+                            <span class="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-800/10 text-amber-900 border border-amber-800/20 mb-3">${store.heroBadge}</span>
+                            <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-stone-900 mb-3">${store.heroTitle}</h1>
+                            <p class="text-sm sm:text-base text-stone-600 leading-relaxed">${store.heroDesc}</p>
+                        </div>
+                        <div class="hidden sm:flex absolute -right-6 -bottom-8 w-52 h-52 rounded-full bg-amber-400/20 blur-3xl pointer-events-none"></div>
+                   </div>`;
+
+            // 2. Quick Info Bar
+            document.getElementById('info-bar').innerHTML = store.info.map(item => `
+                <div class="rounded-2xl p-3 border ${isStreet ? 'bg-zinc-900/70 border-zinc-800' : 'bg-white border-amber-200/80 shadow-sm'}">
+                    <div class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-60">${item.label}</div>
+                    <div class="text-xs sm:text-sm font-bold mt-0.5 truncate">${item.value}</div>
+                </div>
+            `).join('');
+
+            // 3. Section Headings
+            const titleEl = document.getElementById('catalog-title');
+            titleEl.textContent = store.catalogTitle;
+            titleEl.className = isStreet ? 'text-xl sm:text-2xl font-extrabold tracking-tight' : 'font-serif text-2xl sm:text-3xl font-bold tracking-tight text-stone-900';
+            document.getElementById('catalog-subtitle').textContent = store.catalogSubtitle;
+            const countLabel = document.getElementById('item-count-label');
+            countLabel.textContent = `${store.products.length} items`;
+            countLabel.className = isStreet
+                ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300'
+                : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-900';
+
+            // 4. Product Cards
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = store.products.map(p => {
+                const activeVar = selectedVariants[p.id];
+                const cardClass = isStreet
+                    ? 'bg-zinc-900 border-zinc-800 hover:border-zinc-700'
+                    : 'bg-white border-amber-200/80 hover:border-amber-300 shadow-sm';
+                const badgeClass = isStreet
+                    ? 'bg-orange-500 text-zinc-950'
+                    : 'bg-amber-800 text-amber-50';
+                const addBtnClass = isStreet
+                    ? 'bg-zinc-100 hover:bg-orange-500 text-zinc-950'
+                    : 'bg-amber-800 hover:bg-amber-700 text-amber-50';
+
+                return `
+                    <article class="flex flex-col rounded-2xl border overflow-hidden transition-all duration-200 ${cardClass}">
+                        <!-- Visual Header -->
+                        <div class="relative h-44 bg-gradient-to-br ${p.bg} flex items-center justify-center p-4">
+                            ${p.badge ? `<span class="absolute top-3 left-3 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow ${badgeClass}">${p.badge}</span>` : ''}
+                            <div class="transform transition-transform duration-300 hover:scale-105">
+                                ${getProductSVG(p.icon, p.accent)}
+                            </div>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex-1 flex flex-col">
+                            <div class="flex items-start justify-between gap-2 mb-1">
+                                <h3 class="font-bold text-sm sm:text-base leading-snug">${p.name}</h3>
+                                <span class="font-extrabold text-sm sm:text-base whitespace-nowrap ${isStreet ? 'text-orange-400' : 'text-amber-800'}">${formatPeso(p.price)}</span>
+                            </div>
+                            <p class="text-xs opacity-70 leading-relaxed mb-3.5">${p.desc}</p>
+
+                            <!-- Variant Selector -->
+                            <div class="mt-auto">
+                                <div class="text-[11px] font-semibold opacity-60 mb-1.5">${store.variantLabel}:</div>
+                                <div class="flex flex-wrap gap-1.5 mb-4">
+                                    ${p.variants.map(v => {
+                                        const isActive = v === activeVar;
+                                        let pillStyle = '';
+                                        if (isStreet) {
+                                            pillStyle = isActive
+                                                ? 'bg-orange-500 text-zinc-950 border-orange-500 font-bold'
+                                                : 'bg-zinc-950 text-zinc-300 border-zinc-700 hover:border-zinc-500';
+                                        } else {
+                                            pillStyle = isActive
+                                                ? 'bg-amber-800 text-amber-50 border-amber-800 font-bold'
+                                                : 'bg-amber-50 text-stone-700 border-amber-200 hover:border-amber-400';
+                                        }
+                                        return `<button onclick="selectVariant('${p.id}', '${v.replace(/'/g, "\\'")}')" class="px-2.5 py-1 text-xs rounded-lg border transition cursor-pointer ${pillStyle}">${v}</button>`;
+                                    }).join('')}
+                                </div>
+
+                                <!-- Add to Cart Button -->
+                                <button onclick="addToCart('${p.id}')" class="w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5 ${addBtnClass}">
+                                    <span>+ Add to Cart</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function selectVariant(productId, variant) {
+            selectedVariants[productId] = variant;
+            renderStore();
+        }
+
+        // ============================================================
+        // 5. SHOPPING CART LOGIC
+        // ============================================================
+        function addToCart(productId) {
+            const store = STORES[currentStoreId];
+            const product = store.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const variant = selectedVariants[productId];
+            const cart = carts[currentStoreId];
+            const existing = cart.find(item => item.id === product.id && item.variant === variant);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    variant: variant,
+                    qty: 1
+                });
+            }
+
+            updateFloatingCart(true);
+            showToast(`Added ${product.name} (${variant})`);
+        }
+
+        function updateQty(index, delta) {
+            const cart = carts[currentStoreId];
+            if (!cart[index]) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateFloatingCart();
+            renderCartDrawer();
+        }
+
+        function removeItem(index) {
+            carts[currentStoreId].splice(index, 1);
+            updateFloatingCart();
+            renderCartDrawer();
+        }
+
+        function getCartTotals() {
+            const cart = carts[currentStoreId];
+            const store = STORES[currentStoreId];
+            const count = cart.reduce((sum, i) => sum + i.qty, 0);
+            const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            const fee = count > 0 && fulfillment === 'delivery' ? store.deliveryFee : 0;
+            return { count, subtotal, fee, total: subtotal + fee };
+        }
+
+        function updateFloatingCart(pop = false) {
+            const { count, subtotal } = getCartTotals();
+            document.getElementById('cart-badge').textContent = count;
+            document.getElementById('floating-cart-total').textContent = formatPeso(subtotal);
+            if (pop) {
+                const badge = document.getElementById('cart-badge');
+                badge.classList.remove('badge-pop');
+                void badge.offsetWidth; // trigger reflow
+                badge.classList.add('badge-pop');
+            }
+        }
+
+        function setFulfillment(mode) {
+            fulfillment = mode;
+            renderCartDrawer();
+        }
+
+        function setPayment(method) {
+            paymentMethod = method;
+            renderCartDrawer();
+        }
+
+        // ============================================================
+        // 6. CART DRAWER, CHECKOUT & ORDER CONFIRMATION
+        // ============================================================
+        function openCart() {
+            document.getElementById('cart-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            renderCartDrawer();
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            if (orderConfirmed) {
+                orderConfirmed = false;
+            }
+        }
+
+        function renderCartDrawer() {
+            const store = STORES[currentStoreId];
+            const isStreet = currentStoreId === 'streetwear';
+            const cart = carts[currentStoreId];
+            const { count, subtotal, fee, total } = getCartTotals();
+
+            document.getElementById('cart-store-subtitle').textContent = store.name;
+            const body = document.getElementById('cart-body');
+            const footer = document.getElementById('cart-footer');
+
+            if (orderConfirmed) {
+                renderConfirmationView(body, footer, store, isStreet);
+                return;
+            }
+
+            document.getElementById('cart-title').textContent = `Your Order (${count})`;
+
+            if (cart.length === 0) {
+                body.innerHTML = `
+                    <div class="text-center py-14">
+                        <div class="text-5xl mb-3">${isStreet ? '🛒' : '🧺'}</div>
+                        <h4 class="font-bold text-base mb-1">Your cart is empty</h4>
+                        <p class="text-xs opacity-65 max-w-xs mx-auto mb-5">Browse ${store.name} and tap "+ Add to Cart" on any item to start your order.</p>
+                        <button onclick="closeCart()" class="px-5 py-2.5 rounded-xl font-bold text-xs cursor-pointer ${isStreet ? 'bg-orange-500 text-zinc-950' : 'bg-amber-800 text-amber-50'}">
+                            Continue Browsing
+                        </button>
+                    </div>
+                `;
+                footer.innerHTML = '';
+                return;
+            }
+
+            const inputClass = isStreet
+                ? 'w-full px-3.5 py-2.5 rounded-xl text-sm bg-zinc-950 border border-zinc-700 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-orange-500'
+                : 'w-full px-3.5 py-2.5 rounded-xl text-sm bg-amber-50/60 border border-amber-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-700';
+
+            body.innerHTML = `
+                <!-- Items List -->
+                <div class="space-y-3">
+                    ${cart.map((item, idx) => `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border ${isStreet ? 'bg-zinc-950/70 border-zinc-800' : 'bg-amber-50/50 border-amber-200/80'}">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-sm truncate">${item.name}</div>
+                                <div class="text-xs opacity-65">${item.variant} • ${formatPeso(item.price)}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="flex items-center rounded-lg border overflow-hidden ${isStreet ? 'border-zinc-700 bg-zinc-900' : 'border-amber-200 bg-white'}">
+                                    <button onclick="updateQty(${idx}, -1)" class="w-7 h-7 flex items-center justify-center font-bold hover:opacity-75 cursor-pointer">−</button>
+                                    <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                                    <button onclick="updateQty(${idx}, 1)" class="w-7 h-7 flex items-center justify-center font-bold hover:opacity-75 cursor-pointer">+</button>
+                                </div>
+                                <button onclick="removeItem(${idx})" class="p-1.5 text-red-400 hover:text-red-500 cursor-pointer" aria-label="Remove item">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Fulfillment Toggle -->
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-60 mb-2">Order Type</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setFulfillment('delivery')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            fulfillment === 'delivery'
+                                ? (isStreet ? 'bg-orange-500/15 border-orange-500 text-orange-400' : 'bg-amber-800 text-amber-50 border-amber-800')
+                                : (isStreet ? 'bg-zinc-950 border-zinc-800 text-zinc-400' : 'bg-white border-amber-200 text-stone-600')
+                        }">🛵 Delivery (+₱${store.deliveryFee})</button>
+                        <button onclick="setFulfillment('pickup')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                            fulfillment === 'pickup'
+                                ? (isStreet ? 'bg-orange-500/15 border-orange-500 text-orange-400' : 'bg-amber-800 text-amber-50 border-amber-800')
+                                : (isStreet ? 'bg-zinc-950 border-zinc-800 text-zinc-400' : 'bg-white border-amber-200 text-stone-600')
+                        }">🛍️ Pickup (Free)</button>
+                    </div>
+                </div>
+
+                <!-- Checkout Form -->
+                <div class="space-y-3 pt-1">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-60">Customer Details</div>
+                    <div id="checkout-error" class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30"></div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Full Name *</label>
+                        <input id="cust-name" type="text" placeholder="e.g. Juan Dela Cruz" class="${inputClass}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Mobile Number *</label>
+                        <input id="cust-phone" type="tel" placeholder="e.g. 0917 123 4567" class="${inputClass}">
+                    </div>
+                    ${fulfillment === 'delivery' ? `
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Delivery Address / Landmark *</label>
+                        <input id="cust-address" type="text" placeholder="House #, Street, Brgy, Landmark" class="${inputClass}">
+                    </div>
+                    ` : ''}
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Payment Method</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setPayment('GCash')" class="py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                paymentMethod === 'GCash'
+                                    ? 'bg-blue-600 text-white border-blue-600'
+                                    : (isStreet ? 'bg-zinc-950 border-zinc-800 text-zinc-400' : 'bg-white border-amber-200 text-stone-600')
+                            }">GCash</button>
+                            <button type="button" onclick="setPayment('Cash on Delivery')" class="py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                                paymentMethod === 'Cash on Delivery'
+                                    ? (isStreet ? 'bg-zinc-100 text-zinc-950 border-zinc-100' : 'bg-stone-800 text-white border-stone-800')
+                                    : (isStreet ? 'bg-zinc-950 border-zinc-800 text-zinc-400' : 'bg-white border-amber-200 text-stone-600')
+                            }">${fulfillment === 'pickup' ? 'Cash on Pickup' : 'Cash on Delivery'}</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Order Notes (Optional)</label>
+                        <textarea id="cust-notes" rows="2" placeholder="e.g. Call when outside gate, gift note..." class="${inputClass} resize-none"></textarea>
+                    </div>
+                </div>
+            `;
+
+            // Footer Totals & Place Order Button
+            footer.innerHTML = `
+                <div class="space-y-1.5 text-xs sm:text-sm mb-3">
+                    <div class="flex justify-between opacity-75">
+                        <span>Subtotal</span>
+                        <span>${formatPeso(subtotal)}</span>
+                    </div>
+                    <div class="flex justify-between opacity-75">
+                        <span>${fulfillment === 'delivery' ? 'Flat Delivery Fee' : 'Pickup Fee'}</span>
+                        <span>${fee === 0 ? 'FREE' : formatPeso(fee)}</span>
+                    </div>
+                    <div class="flex justify-between font-extrabold text-base pt-1.5 border-t ${isStreet ? 'border-zinc-800' : 'border-amber-200'}">
+                        <span>Total</span>
+                        <span class="${isStreet ? 'text-orange-400' : 'text-amber-800'}">${formatPeso(total)}</span>
+                    </div>
+                </div>
+                <button onclick="placeOrder()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition active:scale-[0.98] cursor-pointer shadow-lg ${
+                    isStreet ? 'bg-orange-500 hover:bg-orange-400 text-zinc-950 shadow-orange-500/20' : 'bg-amber-800 hover:bg-amber-700 text-amber-50 shadow-amber-900/20'
+                }">
+                    Place Order • ${formatPeso(total)}
+                </button>
+            `;
+        }
+
+        function placeOrder() {
+            const name = document.getElementById('cust-name')?.value.trim();
+            const phone = document.getElementById('cust-phone')?.value.trim();
+            const address = document.getElementById('cust-address')?.value.trim() || 'Store Pickup';
+            const notes = document.getElementById('cust-notes')?.value.trim();
+            const errEl = document.getElementById('checkout-error');
+
+            if (!name || !phone || (fulfillment === 'delivery' && !document.getElementById('cust-address')?.value.trim())) {
+                errEl.textContent = 'Please fill in your name, mobile number' + (fulfillment === 'delivery' ? ', and delivery address.' : '.');
+                errEl.classList.remove('hidden');
+                errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const store = STORES[currentStoreId];
+            const cart = carts[currentStoreId];
+            const { subtotal, fee, total } = getCartTotals();
+            const orderId = (currentStoreId === 'streetwear' ? 'KD' : 'SC') + '-' + Math.floor(1000 + Math.random() * 9000);
+            const finalPayment = paymentMethod === 'Cash on Delivery' && fulfillment === 'pickup' ? 'Cash on Pickup' : paymentMethod;
+
+            const itemLines = cart.map(i => `• ${i.qty}x ${i.name} (${i.variant}) — ${formatPeso(i.price * i.qty)}`).join('\n');
+
+            lastOrderSummary =
+`ORDER #${orderId} — ${store.name.toUpperCase()}
+----------------------------
+${itemLines}
+----------------------------
+Subtotal: ${formatPeso(subtotal)}
+${fulfillment === 'delivery' ? `Delivery Fee: ${formatPeso(fee)}` : 'Pickup: FREE'}
+TOTAL: ${formatPeso(total)}
+
+Customer: ${name}
+Mobile: ${phone}
+Type: ${fulfillment === 'delivery' ? 'Delivery' : 'Pickup'}
+Address: ${address}
+Payment: ${finalPayment}${notes ? `\nNotes: ${notes}` : ''}`;
+
+            orderConfirmed = true;
+            renderCartDrawer();
+        }
+
+        function renderConfirmationView(body, footer, store, isStreet) {
+            document.getElementById('cart-title').textContent = 'Order Ready!';
+            const encodedMsg = encodeURIComponent(lastOrderSummary);
+
+            body.innerHTML = `
+                <div class="text-center py-2">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center text-2xl ${isStreet ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'}">✓</div>
+                    <h4 class="font-extrabold text-lg">Order Confirmed (Demo)</h4>
+                    <p class="text-xs opacity-70 mt-1">Copy the formatted receipt below or send it directly to ${store.name}'s Messenger / SMS.</p>
+                </div>
+
+                ${paymentMethod === 'GCash' ? `
+                <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${isStreet ? 'bg-blue-950/40 border-blue-800/60' : 'bg-blue-50 border-blue-200'}">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-blue-500">GCash Payment Details</div>
+                        <div class="font-extrabold text-sm mt-0.5">${store.gcashNumber}</div>
+                        <div class="text-xs opacity-75">${store.gcashName}</div>
+                    </div>
+                    <button onclick="copyText('${store.gcashNumber.replace(/\s+/g, '')}', 'GCash number copied!')" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer shrink-0">
+                        Copy #
+                    </button>
+                </div>
+                ` : ''}
+
+                <!-- Itemized Receipt Preview -->
+                <div class="p-4 rounded-2xl border font-mono text-xs whitespace-pre-wrap leading-relaxed ${isStreet ? 'bg-zinc-950 border-zinc-800 text-zinc-200' : 'bg-amber-50/70 border-amber-200 text-stone-800'}">${lastOrderSummary}</div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-2.5">
+                    <button onclick="copyText(lastOrderSummary, 'Order summary copied!')" class="w-full py-3 rounded-xl font-bold text-xs sm:text-sm border transition cursor-pointer flex items-center justify-center gap-2 ${isStreet ? 'bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-white' : 'bg-amber-100 hover:bg-amber-200 border-amber-300 text-amber-950'}">
+                        📋 Copy Order Summary
+                    </button>
+                    <a href="https://m.me/${store.messengerHandle}?text=${encodedMsg}" target="_blank" rel="noopener" class="w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 text-white flex items-center justify-center gap-2 transition">
+                        💬 Open in Messenger
+                    </a>
+                    <a href="sms:${store.smsNumber}?body=${encodedMsg}" class="w-full py-3 rounded-xl font-bold text-xs sm:text-sm border transition flex items-center justify-center gap-2 ${isStreet ? 'border-zinc-700 hover:bg-zinc-800 text-zinc-200' : 'border-stone-300 hover:bg-stone-100 text-stone-800'}">
+                        ✉️ Send via SMS
+                    </a>
+                </div>
+            `;
+
+            footer.innerHTML = `
+                <button onclick="finishAndReset()" class="w-full py-3 rounded-2xl font-bold text-sm cursor-pointer ${isStreet ? 'bg-orange-500 text-zinc-950' : 'bg-amber-800 text-amber-50'}">
+                    Start New Order
+                </button>
+            `;
+        }
+
+        function finishAndReset() {
+            carts[currentStoreId] = [];
+            orderConfirmed = false;
+            updateFloatingCart();
+            closeCart();
+            showToast('Ready for your next order!', '🎉');
+        }
+
+        // Clipboard helper using document.execCommand for reliable iFrame support
+        function copyText(text, successMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg, '📋');
+            } catch (e) {
+                showToast('Please copy the text manually.', '⚠️');
+            }
+        }
+
+        // ============================================================
+        // 7. INITIALIZE APP
+        // ============================================================
+        window.onload = function () {
+            applyTheme();
+            renderStore();
+            updateFloatingCart();
+        };
+    </script>
+</body>
+</html>
